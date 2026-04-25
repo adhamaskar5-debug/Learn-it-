@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Learn It</title>
+
+<style>
+body {
+    font-family: Arial;
+    direction: rtl;
+    text-align: center;
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+    url("https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b");
+    background-size: cover;
+    color: white;
+}
+
+h1 {
+    color: #ffd700;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+    width: 200px;
+}
+
+button {
+    padding: 10px 15px;
+    background: red;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin: 5px;
+}
+
+table {
+    margin: 20px auto;
+    border-collapse: collapse;
+    width: 60%;
+    background: rgba(255,255,255,0.9);
+    color: black;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+
+tr {
+    animation: fadeIn 0.4s ease;
+}
+
+.logo {
+    font-size: 30px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>📘 Learn It <span class="logo">🇨🇳</span></h1>
+
+<input type="text" id="chinese" placeholder="الكلمة بالصيني">
+<input type="text" id="arabic" placeholder="المعنى بالعربي">
+
+<br>
+
+<button onclick="addWord()">إضافة</button>
+<button onclick="clearData()" style="background: black;">مسح الكل</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>الصيني</th>
+            <th>العربي</th>
+            <th>نطق</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+
+let words = JSON.parse(localStorage.getItem("words")) || [];
+
+// تحميل الكلمات عند فتح الصفحة
+window.onload = function () {
+    words.forEach(w => addRow(w.chinese, w.arabic));
+};
+
+function speak(text) {
+    let speech = new SpeechSynthesisUtterance();
+    speech.text = text;
+    speech.lang = "zh-CN";
+    speech.rate = 0.9;
+    window.speechSynthesis.speak(speech);
+}
+
+function addWord() {
+    let chinese = document.getElementById("chinese").value;
+    let arabic = document.getElementById("arabic").value;
+
+    if (chinese === "" || arabic === "") {
+        alert("اكتب الكلمة والترجمة");
+        return;
+    }
+
+    let word = { chinese, arabic };
+    words.push(word);
+
+    localStorage.setItem("words", JSON.stringify(words));
+
+    addRow(chinese, arabic);
+
+    document.getElementById("chinese").value = "";
+    document.getElementById("arabic").value = "";
+}
+
+function addRow(chinese, arabic) {
+    let table = document.getElementById("tableBody");
+    let row = table.insertRow();
+
+    let cell1 = row.insertCell(0);
+    let cell2 = row.insertCell(1);
+    let cell3 = row.insertCell(2);
+
+    cell1.innerHTML = chinese;
+    cell2.innerHTML = arabic;
+    cell3.innerHTML = `<button onclick="speak('${chinese}')">🔊</button>`;
+}
+
+// مسح كل البيانات
+function clearData() {
+    localStorage.removeItem("words");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
